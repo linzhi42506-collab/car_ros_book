@@ -1,0 +1,29 @@
+# Default target: the largest saturated red object; OpenCV hue is 0..179.
+# low > high means [low,179] union [0,high].
+hue_low: 170
+hue_high: 6
+saturation_min: 140
+value_min: 60
+min_area_px: 150.0
+min_depth_m: 0.20
+max_depth_m: 1.5
+# Reject sparse depth and mixed foreground/background surfaces before filtering.
+min_depth_coverage: 0.35
+depth_inlier_band_m: 0.015
+min_depth_inlier_ratio: 0.80
+depth_patch_radius_px: 10
+min_depth_samples: 30
+# A valid window must span >=0.4 s with <=8 mm range on every base axis.
+stable_frames: 8
+stable_duration_s: 0.4
+stable_max_span_m: 0.008
+max_frame_gap_s: 0.25
+
+# Grasp height: surface = the visible top face, center = middle of the object body.
+# center needs a usable table ring; it falls back to surface automatically.
+grasp_height_mode: center
+ring_gap_px: 8
+ring_width_px: 25
+min_ring_samples: 200
+max_object_height_m: 0.08
+max_ring_delta_m: 0.15

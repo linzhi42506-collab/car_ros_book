@@ -1,0 +1,26 @@
+digraph calls {
+  rankdir=LR;
+  graph [fontname="Noto Sans CJK JP", bgcolor="white", pad="0.3", nodesep="0.28", ranksep="0.40"];
+  node  [shape=box, style="rounded,filled", fontname="Noto Sans CJK JP", fontsize=10,
+         fillcolor="#eaf2ff", color="#4a78c2", margin="0.14,0.09"];
+  edge  [color="#4a78c2", fontname="Noto Sans CJK JP", fontsize=9];
+
+  node_r [label="learn_node\n(ROS2 节点)", fillcolor="#ffe9dd"];
+  sub  [label="subscribe\n/target_point"];
+  ik   [label="solveIKEx()\n逆解"];
+  jac  [label="jacobian()\n雅可比"];
+  tcp  [label="tcp()\n取末端"];
+  fk   [label="fkChain()\n正解"];
+  ot   [label="originTransform()\nxyz+rpy → 4x4"];
+  plan [label="planDescentEx()\n拆点 + 暖启动", fillcolor="#ffe9dd"];
+  pub  [label="publish\n/joint_states", fillcolor="#d9f7d9"];
+
+  node_r -> sub -> ik;
+  node_r -> plan -> ik;
+  ik -> tcp [label="每轮 1 次"];
+  ik -> jac [label="每轮 1 次"];
+  jac -> tcp [label="每轮 10 次"];
+  tcp -> fk;
+  fk -> ot [label="每个 link 1 次 ×6"];
+  node_r -> pub [label="20 ms"];
+}

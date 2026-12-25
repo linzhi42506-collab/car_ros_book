@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- false: open an empty RViz and configure it by hand. -->
+  <arg name="load_config" default="true" />
+  <arg name="use_gui" default="true" />
+  <arg name="use_rviz" default="true" />
+  <arg name="program_node" default="arm_command_node" />
+  <arg name="rviz_config" default="$(find book_arm_viewer)/rviz/model.rviz" />
+
+  <!-- Load the existing URDF without changing its joint geometry. -->
+  <param name="robot_description"
+         textfile="$(find icsrobot_description)/urdf/icsrobot_description.urdf" />
+
+  <!-- Sliders publish simulated joint angles, never serial commands. -->
+  <node pkg="joint_state_publisher_gui" type="joint_state_publisher_gui"
+        name="book_joint_sliders" output="screen" if="$(arg use_gui)" />
+
+  <!-- Program mode replaces the sliders; it still only publishes model states. -->
+  <node pkg="book_arm_viewer" type="$(arg program_node)"
+        name="book_arm_program" output="screen"
+        unless="$(arg use_gui)" />
+
+  <!-- URDF + /joint_states -> /tf and /tf_static. -->
+  <node pkg="robot_state_publisher" type="robot_state_publisher"
+        name="book_robot_state_publisher" output="screen" />
+
+  <group if="$(arg use_rviz)">
+  <node pkg="rviz" type="rviz" name="book_rviz" output="screen"
+        args="-d $(arg rviz_config)" if="$(arg load_config)">
+    <env name="LIBGL_ALWAYS_SOFTWARE" value="1" />
+  </node>
+  <node pkg="rviz" type="rviz" name="book_rviz" output="screen"
+        args="-d $(find book_arm_viewer)/rviz/empty.rviz" unless="$(arg load_config)">
+    <env name="LIBGL_ALWAYS_SOFTWARE" value="1" />
+  </node>
+  </group>
+</launch>

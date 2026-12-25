@@ -1,0 +1,14 @@
+<launch>
+  <arg name="start_base" default="true" />
+  <arg name="holonomic" default="true" />
+  <arg name="map_file" default="/home/firefly/maps/room_20261017_194558.yaml" />
+  <arg name="local_planner" default="teb" />
+  <include file="$(find book_arm_viewer)/launch/book_navigation.launch">
+    <arg name="start_base" value="$(arg start_base)" />
+    <arg name="holonomic" value="$(arg holonomic)" />
+    <arg name="map_file" value="$(arg map_file)" />
+    <arg name="cmd_vel_topic" value="/book_navigation/cmd_vel" />
+    <arg name="local_planner" value="$(arg local_planner)" />
+  </include>
+  <node pkg="book_arm_viewer" type="base_velocity_gate23" name="book_base_gate" output="screen" required="true" />
+</launch>

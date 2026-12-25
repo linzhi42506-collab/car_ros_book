@@ -1,0 +1,7 @@
+float64 base_deg
+float64 shoulder_deg
+float64 elbow_deg
+float64 wrist_pitch_deg
+float64 wrist_roll_deg
+float64 gripper_deg
+uint16 duration_ms

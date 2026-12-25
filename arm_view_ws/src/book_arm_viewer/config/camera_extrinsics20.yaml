@@ -1,0 +1,12 @@
+# Candidate eye-to-hand calibration; verify on unused poses.
+parent_frame: base_link
+child_frame: camera_link
+source_frame: camera_color_optical_frame
+translation: [0.16564944880988661, 0.15056725184643052, 0.24036226627571361]
+quaternion_xyzw: [-0.18776269006969706, 0.41857224245464902, -0.1531168854621828, 0.87527005515477252]
+state_source: command_estimate
+sample_count: 22
+marker_id: 7
+marker_size_m: 0.040000000000000001
+train_position_rms_m: 0.010002013910732688
+train_rotation_rms_deg: 3.0298319966344365

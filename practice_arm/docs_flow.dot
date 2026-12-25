@@ -1,0 +1,30 @@
+digraph flow {
+  rankdir=TB;
+  graph [fontname="Noto Sans CJK JP", bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.30"];
+  node  [shape=box, style="rounded,filled", fontname="Noto Sans CJK JP", fontsize=10,
+         fillcolor="#eaf2ff", color="#4a78c2", margin="0.14,0.08"];
+  edge  [color="#4a78c2", fontname="Noto Sans CJK JP", fontsize=9];
+
+  subgraph cluster_sim {
+    label="仿真（RViz2，没有电机）";
+    fontname="Noto Sans CJK JP"; fontsize=11; color="#8aa9d6"; style="rounded,dashed";
+    s1 [label="目标点\n/target_point", fillcolor="#dbe9ff"];
+    s2 [label="learn_node.cpp\nsolveIKEx() → 5 个角度"];
+    s3 [label="/joint_states\n13 个关节角"];
+    s4 [label="robot_state_publisher\nURDF + 角度 → 每节 TF"];
+    s5 [label="RViz2\n把 TF 画成模型", fillcolor="#d9f7d9"];
+    s1 -> s2 -> s3 -> s4 -> s5;
+  }
+
+  subgraph cluster_real {
+    label="真机（有舵机）";
+    fontname="Noto Sans CJK JP"; fontsize=11; color="#d69a8a"; style="rounded,dashed";
+    r1 [label="MoveIt 规划器\nOMPL / RRT", fillcolor="#ffe9dd"];
+    r2 [label="JointTrajectory\n关节名 + N 个点 + 时间"];
+    r3 [label="action\n/book_arm_controller/\nfollow_joint_trajectory"];
+    r4 [label="arm_hardware_bridge\n按时间插值 → 舵机位置"];
+    r5 [label="/dev/learm 串口\n9600 baud"];
+    r6 [label="舵机内部位置环\n转到目标角度", fillcolor="#d9f7d9"];
+    r1 -> r2 -> r3 -> r4 -> r5 -> r6;
+  }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>icsrobot_description</name>
+  <version>0.1.0</version>
+  <description>Existing vehicle URDF and meshes copied for model study.</description>
+  <maintainer email="robo@example.com">robo</maintainer>
+  <license>BSD</license>
+  <buildtool_depend>catkin</buildtool_depend>
+</package>

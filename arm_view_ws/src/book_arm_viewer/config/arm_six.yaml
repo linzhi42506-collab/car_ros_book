@@ -1,0 +1,47 @@
+
+gripper_open_deg: -50.0
+gripper_close_deg: 9.0
+
+joints:
+  gripper:
+    id: 1
+    reference_position: 1500
+    direction: 1
+    units_per_degree: 11.11674682521017
+    min_deg: -50.0
+    max_deg: 12.0
+  wrist_roll:
+    id: 2
+    reference_position: 1500
+    direction: 1
+    units_per_degree: 11.11674682521017
+    min_deg: -89.0
+    max_deg: 89.0
+  wrist_pitch:
+    id: 3
+    reference_position: 1500
+    direction: 1
+    units_per_degree: 11.11674682521017
+    min_deg: -89.0
+    max_deg: 89.0
+  elbow:
+    id: 4
+    reference_position: 1500
+    direction: 1
+    units_per_degree: 11.11674682521017
+    min_deg: -89.0
+    max_deg: 89.0
+  shoulder:
+    id: 5
+    reference_position: 1500
+    direction: 1
+    units_per_degree: 11.11674682521017
+    min_deg: -89.0
+    max_deg: 89.0
+  base:
+    id: 6
+    reference_position: 1500
+    direction: 1
+    units_per_degree: 11.11674682521017
+    min_deg: -89.0
+    max_deg: 89.0

@@ -1,0 +1,37 @@
+<launch>
+  <arg name="map_file" default="/home/firefly/maps/room_20261017_194558.yaml" />
+  <arg name="start_base" default="false" />
+  <arg name="holonomic" default="true" />
+  <arg name="cmd_vel_topic" default="/cmd_vel" />
+  <!-- teb（默认）或 dwa；DWA 参数在 planners.yaml，TEB 参数在 teb.yaml -->
+  <arg name="local_planner" default="teb" />
+  <!-- This vendor launch already isolates raw odometry TF on /fyrobot/raw_tf. -->
+  <include if="$(arg start_base)" file="$(find fyrobot)/launch/bringup_with_laser.launch" />
+  <node pkg="map_server" type="map_server" name="map_server" args="$(arg map_file)" output="screen">
+    <param name="frame_id" value="map" />
+  </node>
+  <node pkg="amcl" type="amcl" name="amcl" output="screen">
+    <rosparam command="load" file="$(find book_arm_viewer)/config/navigation/amcl.yaml" />
+    <param name="odom_model_type" value="$(eval 'omni-corrected' if arg('holonomic') else 'diff-corrected')" />
+    <remap from="scan" to="/scan" />
+  </node>
+  <node pkg="move_base" type="move_base" name="move_base" output="screen" clear_params="true">
+    <rosparam command="load" file="$(find book_arm_viewer)/config/navigation/costmap_common.yaml" ns="global_costmap" />
+    <rosparam command="load" file="$(find book_arm_viewer)/config/navigation/costmap_common.yaml" ns="local_costmap" />
+    <rosparam command="load" file="$(find book_arm_viewer)/config/navigation/global_costmap.yaml" />
+    <rosparam command="load" file="$(find book_arm_viewer)/config/navigation/local_costmap.yaml" />
+    <rosparam command="load" file="$(find book_arm_viewer)/config/navigation/planners.yaml" />
+    <param name="base_local_planner" value="$(eval 'teb_local_planner/TebLocalPlannerROS' if arg('local_planner') == 'teb' else 'dwa_local_planner/DWAPlannerROS')" />
+    <rosparam if="$(eval arg('local_planner') == 'teb')" command="load" file="$(find book_arm_viewer)/config/navigation/teb.yaml" />
+    <!-- TEB 没有 holonomic 布尔参数：max_vel_y>0 即全向；按 holonomic 参数覆盖 y 轴约束 -->
+    <param if="$(eval arg('local_planner') == 'teb')" name="TebLocalPlannerROS/max_vel_y" value="$(eval 0.10 if arg('holonomic') else 0.0)" type="double" />
+    <param if="$(eval arg('local_planner') == 'teb')" name="TebLocalPlannerROS/acc_lim_y" value="$(eval 1.0 if arg('holonomic') else 0.0)" type="double" />
+    <param if="$(eval arg('local_planner') == 'teb')" name="TebLocalPlannerROS/weight_kinematics_nh" value="$(eval 1.0 if arg('holonomic') else 1000.0)" type="double" />
+    <param if="$(eval arg('local_planner') == 'teb')" name="TebLocalPlannerROS/weight_kinematics_forward_drive" value="$(eval 0.0 if arg('holonomic') else 1.0)" type="double" />
+    <param if="$(eval arg('local_planner') == 'dwa')" name="DWAPlannerROS/max_vel_y" value="$(eval 0.10 if arg('holonomic') else 0.0)" type="double" />
+    <param if="$(eval arg('local_planner') == 'dwa')" name="DWAPlannerROS/min_vel_y" value="$(eval -0.10 if arg('holonomic') else 0.0)" type="double" />
+    <param if="$(eval arg('local_planner') == 'dwa')" name="DWAPlannerROS/acc_lim_y" value="$(eval 1.0 if arg('holonomic') else 0.0)" type="double" />
+    <param if="$(eval arg('local_planner') == 'dwa')" name="DWAPlannerROS/vy_samples" value="$(eval 5 if arg('holonomic') else 1)" type="int" />
+    <remap from="cmd_vel" to="$(arg cmd_vel_topic)" />
+  </node>
+</launch>

@@ -1,0 +1,9 @@
+<launch>
+  <arg name="port" default="/dev/learm" />
+  <arg name="baud" default="9600" />
+  <node pkg="book_arm_viewer" type="arm_serial_driver"
+        name="book_arm_serial_driver" output="screen" required="true">
+    <param name="port" value="$(arg port)" />
+    <param name="baud" type="int" value="$(arg baud)" />
+  </node>
+</launch>

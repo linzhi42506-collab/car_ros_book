@@ -1,0 +1,89 @@
+Panels:
+  - {Class: "rviz/Displays", Name: Displays}
+  - {Class: "rviz/Views", Name: Views}
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 40; 40; 40
+    Fixed Frame: map
+    Frame Rate: 15
+  Displays:
+    - Class: rviz/Map
+      Name: Map
+      Enabled: true
+      Topic: /map
+      Alpha: 0.8
+      Color Scheme: map
+    - Class: rviz/Grid
+      Name: "Grid (0.5 m cells)"
+      Enabled: true
+      Reference Frame: map
+      Cell Size: 0.5
+      Plane Cell Count: 40
+      Color: 140; 140; 140
+      Alpha: 0.35
+      Plane: XY
+      Offset: {X: 0, Y: 0, Z: 0.02}
+    - Class: rviz/LaserScan
+      Name: Laser
+      Enabled: true
+      Topic: /scan
+      Size (m): 0.03
+      Style: Points
+    - Class: rviz/TF
+      Name: TF
+      Enabled: true
+      Show Names: true
+      Show Axes: true
+      Show Arrows: false
+      Marker Scale: 0.3
+      Frames:
+        All Enabled: true
+    - Class: rviz/Map
+      Name: Local Costmap
+      Enabled: true
+      Topic: /move_base/local_costmap/costmap
+      Color Scheme: costmap
+      Alpha: 0.4
+    - Class: rviz/Path
+      Name: Global Plan
+      Enabled: true
+      Topic: /move_base/NavfnROS/plan
+      Color: 0; 255; 0
+      Line Style: Lines
+    - Class: rviz/Path
+      Name: Local Plan (TEB)
+      Enabled: true
+      Topic: /move_base/TebLocalPlannerROS/local_plan
+      Color: 0; 180; 255
+      Line Style: Lines
+    - Class: rviz/Path
+      Name: Local Plan (DWA)
+      Enabled: false
+      Topic: /move_base/DWAPlannerROS/local_plan
+      Color: 0; 180; 255
+      Line Style: Lines
+  Tools:
+    - {Class: "rviz/Interact"}
+    - {Class: "rviz/MoveCamera"}
+    - {Class: "rviz/Select"}
+    - {Class: "rviz/Measure"}
+    - Class: rviz/SetInitialPose
+      Topic: /initialpose
+      X std deviation: 0.3
+      Y std deviation: 0.3
+      Theta std deviation: 0.26
+    - Class: rviz/SetGoal
+      Topic: /move_base_simple/goal
+  Views:
+    Current:
+      Class: rviz/TopDownOrtho
+      Name: Current View
+      Target Frame: map
+      Scale: 60
+      X: 0
+      Y: 0
+      Angle: 0
+Window Geometry:
+  Width: 1100
+  Height: 800

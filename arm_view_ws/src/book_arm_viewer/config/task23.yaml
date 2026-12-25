@@ -1,0 +1,49 @@
+arm_timeout_s: 90.0
+navigation_timeout_s: 90.0
+observe:
+  configured: true
+  joints_deg:
+  - 0.0
+  - 5.0
+  - -45.0
+  - -40.0
+  - 0.0
+station:
+  configured: true
+  x: -0.0289282250857065
+  y: -0.04719609605657968
+  yaw_deg: -0.8768977792580052
+stop_duration_s: 1.0
+stop_timeout_s: 10.0
+target_max_age_s: 0.7
+target_stability_radius_m: 0.01
+target_stability_s: 0.6
+target_timeout_s: 15.0
+transport:
+  configured: true
+  joints_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+
+# Optional search: if the observation pose sees no stable target, visit these
+# arm poses in order and look again (useful when the arm blocks the camera).
+# Leave the list out to keep the original "wait, then fail" behaviour.
+
+# Arm-pose search (only helps when the arm blocks the camera). Empty = off.
+# search_timeout_s: 5.0
+# search_poses:
+#   - [0.0, -40.0, 60.0, -20.0, 0.0]
+#   - [25.0, -20.0, 30.0, -10.0, 0.0]
+#   - [-25.0, -20.0, 30.0, -10.0, 0.0]
+
+# In-place look-around: rotate the base by these yaw offsets (degrees) around
+# the heading measured on arrival, then look for the target again.
+# Empty list = off (original behaviour).
+search_yaw_offsets_deg: [15.0, -15.0, 30.0, -30.0]
+search_step_timeout_s: 20.0
+search_total_timeout_s: 90.0
+search_look_s: 5.0
+search_return_on_fail: true

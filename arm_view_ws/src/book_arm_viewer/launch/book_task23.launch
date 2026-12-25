@@ -1,0 +1,18 @@
+<launch>
+  <arg name="allow_execution" default="false" />
+  <arg name="start_pick" default="true" />
+  <arg name="start_detector" default="true" />
+  <arg name="source_target_topic" default="/book_vision/target_base" />
+  <arg name="task_config" default="$(find book_arm_viewer)/config/task23.yaml" />
+  <include if="$(arg start_pick)" file="$(find book_arm_viewer)/launch/book_visual_pick21.launch">
+    <arg name="allow_execution" value="$(arg allow_execution)" />
+    <arg name="require_odom" value="true" />
+    <arg name="target_topic" value="/book_task/target_base" />
+    <arg name="start_detector" value="$(arg start_detector)" />
+  </include>
+  <node pkg="book_arm_viewer" type="task_coordinator23" name="book_task" output="screen">
+    <rosparam command="load" file="$(arg task_config)" ns="config" />
+    <param name="allow_execution" value="$(arg allow_execution)" type="bool" />
+    <param name="source_target_topic" value="$(arg source_target_topic)" />
+  </node>
+</launch>

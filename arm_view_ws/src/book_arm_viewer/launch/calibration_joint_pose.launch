@@ -1,0 +1,8 @@
+<launch>
+  <arg name="joints_deg" default="[0, -15, 20, -5, 0]" />
+  <arg name="execute" default="false" />
+  <node pkg="book_arm_viewer" type="calibration_joint_pose" name="calibration_joint_pose" output="screen">
+    <rosparam param="joints_deg" subst_value="true">$(arg joints_deg)</rosparam>
+    <param name="execute" value="$(arg execute)" type="bool" />
+  </node>
+</launch>

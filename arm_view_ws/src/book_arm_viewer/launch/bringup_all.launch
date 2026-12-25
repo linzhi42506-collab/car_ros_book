@@ -1,0 +1,67 @@
+<launch>
+  <!-- 一键启动：底盘 + 导航 + 机械臂 + 相机 +（单独视觉抓取 或 定点搜寻任务） -->
+  <arg name="map_file"        default="/home/firefly/maps/room_20261017_194558.yaml" />
+  <arg name="start_base"      default="true" />
+  <arg name="allow_execution" default="false" />
+  <arg name="start_vision"    default="true" />
+  <arg name="start_task"      default="false" />
+  <arg name="start_rviz"      default="true" />
+  <arg name="task_config"     default="$(find book_arm_viewer)/config/task23.yaml" />
+  <arg name="local_planner"   default="teb" />
+
+  <!-- 1. 底盘 + 雷达 + EKF + 地图 + AMCL + move_base + 速度门 -->
+  <include file="$(find book_arm_viewer)/launch/book_navigation23.launch">
+    <arg name="map_file"   value="$(arg map_file)" />
+    <arg name="start_base" value="$(arg start_base)" />
+    <arg name="local_planner" value="$(arg local_planner)" />
+  </include>
+
+  <!-- 2. 机械臂：MoveIt + 硬件桥（真机模式） -->
+  <include file="$(find book_arm_viewer)/launch/book_moveit_tcp.launch">
+    <arg name="dry_run"      value="false" />
+    <arg name="tcp_measured" value="true" />
+  </include>
+
+  <!-- 3. 相机 + 手眼外参 -->
+  <group if="$(arg start_vision)">
+    <include file="$(find book_arm_viewer)/launch/book_d415.launch" />
+    <include file="$(find book_arm_viewer)/launch/book_camera_base20.launch" />
+  </group>
+
+  <!-- 4a. 单独视觉抓取（start_task:=false 时） -->
+  <group if="$(eval arg('start_vision') and not arg('start_task'))">
+    <include file="$(find book_arm_viewer)/launch/book_visual_pick21.launch">
+      <arg name="allow_execution" value="$(arg allow_execution)" />
+      <arg name="require_odom"    value="true" />
+    </include>
+  </group>
+
+  <!-- 4b. 定点搜寻任务：任务节点 + 只吃门控目标的视觉实例 -->
+  <group if="$(arg start_task)">
+    <include file="$(find book_arm_viewer)/launch/book_visual_pick21.launch">
+      <arg name="allow_execution" value="$(arg allow_execution)" />
+      <arg name="require_odom"    value="true" />
+      <arg name="target_topic"    value="/book_task/target_base" />
+    </include>
+    <node pkg="book_arm_viewer" type="task_coordinator23" name="book_task" output="screen">
+      <rosparam command="load" file="$(arg task_config)" ns="config" />
+      <param name="allow_execution" value="$(arg allow_execution)" type="bool" />
+      <param name="source_target_topic" value="/book_vision/target_base" />
+    </node>
+  </group>
+
+  <!-- 自动全局定位：起点不固定，启动后自己找位置 -->
+  <node pkg="book_arm_viewer" type="auto_global_localize"
+        name="auto_global_localize" output="screen">
+    <param name="enabled"      value="true" />
+    <param name="omega"        value="0.35" />
+    <param name="step_deg"     value="45.0" />
+    <param name="max_steps"    value="8" />
+    <param name="timeout_s"    value="180.0" />
+    <param name="converge_std" value="0.15" />
+  </node>
+
+  <!-- 5. RViz（无桌面时 start_rviz:=false） -->
+  <node if="$(arg start_rviz)" pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find book_arm_viewer)/rviz/nav_pick.rviz" output="screen" />
+</launch>

@@ -1,0 +1,17 @@
+<launch>
+  <!-- Stop the original serial driver and check fuser before starting this. -->
+  <arg name="port" default="/dev/ttyAMA0" />
+  <arg name="baud" default="115200" />
+  <arg name="linear_scale" default="1.0" />
+  <node pkg="fyrobot" type="fy_base_node" name="fy_base_probe" output="screen">
+    <remap from="/cmd_vel" to="/base_probe/cmd_vel" />
+    <remap from="/tf" to="/fyrobot/raw_tf" />
+    <!-- The vendor snapshot uses a global NodeHandle for these parameters. -->
+    <remap from="/port" to="/fy_base_probe/port" />
+    <remap from="/baud" to="/fy_base_probe/baud" />
+    <remap from="/linear_scale" to="/fy_base_probe/linear_scale" />
+    <param name="port" value="$(arg port)" />
+    <param name="baud" type="int" value="$(arg baud)" />
+    <param name="linear_scale" type="double" value="$(arg linear_scale)" />
+  </node>
+</launch>

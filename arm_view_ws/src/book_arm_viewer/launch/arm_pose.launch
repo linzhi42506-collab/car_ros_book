@@ -1,0 +1,15 @@
+<launch>
+  <arg name="port" default="/dev/learm" />
+  <arg name="baud" default="9600" />
+
+  <include file="$(find book_arm_viewer)/launch/serial_driver.launch">
+    <arg name="port" value="$(arg port)" />
+    <arg name="baud" value="$(arg baud)" />
+  </include>
+
+  <node pkg="book_arm_viewer" type="arm_pose_node"
+        name="book_arm_pose" output="screen" required="true">
+    <rosparam command="load"
+              file="$(find book_arm_viewer)/config/arm_six.yaml" />
+  </node>
+</launch>

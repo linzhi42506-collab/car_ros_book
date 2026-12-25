@@ -1,0 +1,15 @@
+target_topic: /book_vision/target_base
+approach_height_m: 0.06
+# Depth measures the visible object surface, not its centre. Adjust for your object.
+surface_to_tcp_z_m: 0.0
+# Empirical: the real grasp point sits about 5 mm behind the detected centre.
+surface_to_tcp_x_m: 0.010
+surface_to_tcp_y_m: 0.0
+cartesian_step_m: 0.003
+plan_lifetime_s: 120.0
+velocity_scaling: 0.25
+acceleration_scaling: 0.25
+# Set true when the base/navigation stack is also running.
+require_odom: false
+# false: position-only IK; true: require tool +Z to point downward.
+enforce_downward: false

@@ -1,0 +1,8 @@
+joint:
+  name: gripper
+  id: 1
+  reference_position: 1500
+  direction: 1
+  units_per_degree: 11.111111111111
+  min_deg: -9.0
+  max_deg: 9.0

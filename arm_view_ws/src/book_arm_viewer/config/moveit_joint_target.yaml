@@ -1,0 +1,8 @@
+execute: false
+target:
+  joint_base_second: 0.0
+  joint_second_third: 0.1745
+  joint_third_fourth: 0.0
+  joint_fourth_fifth: 0.0
+  joint_fifth_sixth: 0.0
+

@@ -1,0 +1,10 @@
+<launch>
+  <!-- Preserve the vendor node's parameters/namespaces for comparison. -->
+  <!-- No navigation, laser, EKF, arm, or camera nodes are started here. -->
+  <node pkg="fyrobot" type="fy_base_node" name="fy_base_node" output="screen">
+    <remap from="/tf" to="/fyrobot/raw_tf" />
+    <param name="linear_scale" type="double" value="1.25" />
+    <param name="port" value="/dev/ttyAMA0" />
+    <param name="baud" type="int" value="115200" />
+  </node>
+</launch>

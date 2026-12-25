@@ -1,0 +1,16 @@
+<launch>
+  <arg name="use_rviz" default="false" />
+  <arg name="tip_frame" default="sixth" />
+
+  <include file="$(find book_arm_viewer)/launch/view.launch">
+    <arg name="use_gui" value="false" />
+    <arg name="program_node" value="arm_command_node" />
+    <arg name="use_rviz" value="$(arg use_rviz)" />
+  </include>
+
+  <node pkg="book_arm_viewer" type="model_pose_reader"
+        name="book_model_pose_reader" output="screen" required="true">
+    <param name="base_frame" value="base_link" />
+    <param name="tip_frame" value="$(arg tip_frame)" />
+  </node>
+</launch>

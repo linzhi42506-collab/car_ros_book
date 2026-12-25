@@ -1,0 +1,15 @@
+<launch>
+  <arg name="port" default="/dev/learm" />
+  <arg name="baud" default="9600" />
+  <include file="$(find book_arm_viewer)/launch/arm_pose.launch">
+    <arg name="port" value="$(arg port)" />
+    <arg name="baud" value="$(arg baud)" />
+  </include>
+  <node pkg="book_arm_viewer" type="pick_sequence_node"
+        name="book_pick_sequence" output="screen" required="true">
+    <rosparam command="load"
+              file="$(find book_arm_viewer)/config/arm_six.yaml" />
+    <rosparam command="load"
+              file="$(find book_arm_viewer)/config/pick_sequence.yaml" />
+  </node>
+</launch>

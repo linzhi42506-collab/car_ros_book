@@ -1,0 +1,9 @@
+<launch>
+  <arg name="execute" default="false" />
+  <node pkg="book_arm_viewer" type="moveit_joint_plan_demo"
+        name="book_moveit_joint_plan" output="screen">
+    <rosparam command="load"
+              file="$(find book_arm_viewer)/config/moveit_joint_target.yaml" />
+    <param name="execute" value="$(arg execute)" />
+  </node>
+</launch>

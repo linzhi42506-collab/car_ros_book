@@ -1,0 +1,10 @@
+<launch>
+  <!-- Add after base_only.launch; never launches a second serial driver. -->
+  <node pkg="tf2_ros" type="static_transform_publisher"
+        name="base_footprint_to_base_link" args="0 0 0.028 0 0 0 base_footprint base_link" />
+  <node pkg="robot_localization" type="ekf_localization_node" name="ekf_localization">
+    <remap from="odometry/filtered" to="odom" />
+    <rosparam command="load" file="$(find fyrobot)/param/ekf/robot_localization.yaml" />
+  </node>
+  <include file="$(find fyrobot)/launch/include/laser.launch" />
+</launch>

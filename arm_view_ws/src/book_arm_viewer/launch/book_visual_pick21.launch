@@ -1,0 +1,20 @@
+<launch>
+  <arg name="start_detector" default="true" />
+  <arg name="allow_execution" default="false" />
+  <arg name="target_topic" default="/book_vision/target_base" />
+  <arg name="require_odom" default="false" />
+  <arg name="enforce_downward" default="false" />
+  <arg name="require_stable_target" default="true" />
+  <!-- Reuse the already running arm, camera, and calibrated external TF. -->
+  <node if="$(arg start_detector)" pkg="book_arm_viewer" type="color_target_node" name="color_target" output="screen">
+    <rosparam command="load" file="$(find book_arm_viewer)/config/vision21.yaml" />
+  </node>
+  <node pkg="book_arm_viewer" type="visual_pick_node" name="visual_pick" output="screen">
+    <rosparam command="load" file="$(find book_arm_viewer)/config/pick21.yaml" />
+    <param name="allow_execution" value="$(arg allow_execution)" type="bool" />
+    <param name="target_topic" value="$(arg target_topic)" />
+    <param name="require_odom" value="$(arg require_odom)" type="bool" />
+    <param name="enforce_downward" value="$(arg enforce_downward)" type="bool" />
+    <param name="require_stable_target" value="$(arg require_stable_target)" type="bool" />
+  </node>
+</launch>

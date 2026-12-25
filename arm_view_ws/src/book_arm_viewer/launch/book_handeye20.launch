@@ -1,0 +1,11 @@
+<launch>
+  <arg name="marker_size_m" default="0.04" />
+  <arg name="output_file" default="$(find book_arm_viewer)/config/camera_extrinsics20.yaml" />
+  <node pkg="book_arm_viewer" type="book_handeye_calibrator" name="book_handeye_calibrator" output="screen">
+    <param name="marker_id" value="7" type="int" />
+    <param name="marker_size_m" value="$(arg marker_size_m)" type="double" />
+    <param name="output_file" value="$(arg output_file)" />
+    <param name="max_position_rms_m" value="0.015" />
+    <param name="max_rotation_rms_deg" value="3.0" />
+  </node>
+</launch>

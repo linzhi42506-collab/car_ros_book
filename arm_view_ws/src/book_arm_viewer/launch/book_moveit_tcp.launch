@@ -1,0 +1,33 @@
+<launch>
+  <arg name="dry_run" default="true" />
+  <arg name="port" default="/dev/learm" />
+  <arg name="tcp_measured" default="false" />
+  <param name="use_sim_time" value="false" />
+  <param name="/book_arm/tcp_measured" value="$(arg tcp_measured)" type="bool" />
+  <param name="robot_description"
+         command="$(find xacro)/xacro '$(find book_arm_viewer)/urdf/book_tcp.urdf.xacro'" />
+  <param name="robot_description_semantic"
+         textfile="$(find book_arm_viewer)/config/book_arm_tcp.srdf" />
+  <rosparam command="load" file="$(find book_arm_viewer)/config/book_moveit.yaml" />
+  <rosparam command="load" file="$(find book_arm_viewer)/config/book_moveit_real.yaml" />
+
+  <node pkg="book_arm_viewer" type="arm_hardware_bridge"
+        name="book_arm_hardware" output="screen" required="true">
+    <rosparam command="load" file="$(find book_arm_viewer)/config/arm_six.yaml" />
+    <param name="dry_run" value="$(arg dry_run)" />
+    <param name="port" value="$(arg port)" />
+  </node>
+  <node pkg="joint_state_publisher" type="joint_state_publisher"
+        name="joint_state_publisher" output="screen">
+    <param name="rate" value="30" />
+    <rosparam param="source_list">[/book_arm/estimated_joint_states]</rosparam>
+    <rosparam param="zeros">
+      joint_sixth_seventh_1_1: -0.0954
+      joint_sixth_seventh_2_1: 0.0
+    </rosparam>
+  </node>
+  <node pkg="robot_state_publisher" type="robot_state_publisher"
+        name="robot_state_publisher" output="screen" />
+  <node pkg="moveit_ros_move_group" type="move_group"
+        name="move_group" output="screen" required="true" />
+</launch>

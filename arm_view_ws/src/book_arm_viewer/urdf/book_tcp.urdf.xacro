@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<robot name="icsrobot_description" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find icsrobot_description)/urdf/icsrobot_description.urdf" />
+
+  <!-- PLACEHOLDERS: measure the gripping center relative to the sixth axes. -->
+  <!-- Units: metres; rpy: radians. Zero does NOT mean a calibrated TCP. -->
+  <xacro:property name="tcp_x" value="0.0" />
+  <xacro:property name="tcp_y" value="0.0" />
+  <xacro:property name="tcp_z" value="0.115" />
+  <xacro:property name="tcp_roll" value="0.0" />
+  <xacro:property name="tcp_pitch" value="0.0" />
+  <xacro:property name="tcp_yaw" value="0.0" />
+
+  <link name="tool_tcp" />
+  <joint name="sixth_to_tool_tcp" type="fixed">
+    <parent link="sixth" />
+    <child link="tool_tcp" />
+    <origin xyz="${tcp_x} ${tcp_y} ${tcp_z}"
+            rpy="${tcp_roll} ${tcp_pitch} ${tcp_yaw}" />
+  </joint>
+</robot>

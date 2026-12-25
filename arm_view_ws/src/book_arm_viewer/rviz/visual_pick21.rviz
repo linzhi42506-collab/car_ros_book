@@ -1,0 +1,80 @@
+Panels:
+  - {Class: "rviz/Displays", Name: Displays}
+  - {Class: "rviz/Views", Name: Views}
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 40; 40; 40
+    Fixed Frame: base_link
+    Frame Rate: 15
+  Displays:
+    - Class: rviz/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.1
+      Plane Cell Count: 10
+    - Class: rviz/RobotModel
+      Name: Actual Estimated Robot
+      Enabled: true
+      Robot Description: robot_description
+      Visual Enabled: true
+      Collision Enabled: false
+      Alpha: 1
+    - Class: rviz/TF
+      Name: TF
+      Enabled: true
+      Show Names: true
+      Show Axes: true
+      Show Arrows: false
+      Marker Scale: 0.15
+      Frames:
+        All Enabled: true
+    - Class: rviz/Image
+      Name: Target Debug Image
+      Enabled: true
+      Image Topic: /book_vision/debug_image
+      Transport Hint: raw
+      Queue Size: 2
+    - Class: rviz/PointStamped
+      Name: Detected Target
+      Enabled: true
+      Topic: /book_vision/target_base
+      Color: 0; 255; 80
+      Radius: 0.008
+      History Length: 1
+    - Class: rviz/PoseArray
+      Name: Approach and Grasp Points
+      Enabled: true
+      Topic: /book_pick/waypoints
+      Color: 255; 150; 0
+      Shape: Axes
+      Axes Length: 0.03
+      Axes Radius: 0.002
+    - Class: moveit_rviz_plugin/Trajectory
+      Name: Planned Pick Preview
+      Enabled: true
+      Robot Description: robot_description
+      Trajectory Topic: /book_pick/display_trajectory
+      Robot Alpha: 0.5
+      Robot Color: 80; 160; 255
+      Loop Animation: true
+      State Display Time: 0.05 s
+      Show Robot Visual: true
+      Show Robot Collision: false
+  Tools:
+    - {Class: "rviz/Interact"}
+    - {Class: "rviz/MoveCamera"}
+    - {Class: "rviz/Select"}
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Name: Current View
+      Target Frame: base_link
+      Distance: 0.9
+      Pitch: 0.5
+      Yaw: 0.8
+      Focal Point: {X: 0, Y: 0, Z: 0.2}
+    Saved: ~
+Window Geometry:
+  Width: 1100
+  Height: 800

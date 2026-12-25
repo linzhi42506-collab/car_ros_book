@@ -1,0 +1,26 @@
+digraph plan {
+  rankdir=TB;
+  graph [fontname="Noto Sans CJK JP", bgcolor="white", pad="0.35", nodesep="0.30", ranksep="0.32"];
+  node  [shape=box, style="rounded,filled", fillcolor="#eaf2ff", color="#4a78c2",
+         fontname="Noto Sans CJK JP", fontsize=11, margin="0.16,0.09"];
+  edge  [color="#4a78c2", fontname="Noto Sans CJK JP", fontsize=10];
+
+  start [label="目标点 target\n(0.40, 0.00, 0.05)", fillcolor="#dbe9ff"];
+  above [label="① above = target + (0,0,approach)\n(0.40, 0.00, 0.11)"];
+  ik1   [label="② q_prev = solveIK(above)\n[0.013, 0.963, -0.944, -0.579, 0.000]"];
+  push1 [label="③ path.push_back(q_prev)\n← 第 0 个点"];
+  calc  [label="④ n = ceil(approach / step) = 20"];
+  cond  [shape=diamond, label="⑤ i ≤ n ?", fillcolor="#fff4d6", style="rounded,filled"];
+  pt    [label="⑥ s = i / n\np = above + (target − above) · s"];
+  ik2   [label="⑦ q = solveIK(p, 起点 = q_prev)"];
+  push2 [label="⑧ path.push_back(q)\nq_prev = q"];
+  endn  [label="⑨ return path：21 个点\n末端落在 (0.400, 0, 0.050)", fillcolor="#d9f7d9"];
+  err   [label="第 i 步解不出\n→ 报 z 和差多少 mm", fillcolor="#ffe3e3"];
+
+  start -> above -> ik1 -> push1 -> calc -> cond;
+  cond -> pt [label=" 是"];
+  pt -> ik2 -> push2;
+  push2 -> cond [style=dashed, label=" i = i + 1", constraint=false];
+  cond -> endn [label=" 否"];
+  ik2 -> err [style=dashed, label=" 失败"];
+}
