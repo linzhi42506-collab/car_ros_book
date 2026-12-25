@@ -110,3 +110,11 @@ maps/
 *.tar
 *.tar.gz
 *.tgz
+
+# 动捕实验的采集原件和重新生成的报告
+/nav_trajectory/data/
+/nav_trajectory/output/
+/nav_logs/
+*.cap
+*.trb
+*.mars
