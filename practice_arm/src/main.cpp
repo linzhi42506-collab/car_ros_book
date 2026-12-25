@@ -130,7 +130,7 @@ int main(int argc, char** argv)
 
   std::cout << "规划成功: " << result.path.size() << " 个点，最大相邻关节变化 "
             << result.max_jump << " rad\n";
-  std::cout << "终点实际位置 = " << result.path.back().p.transpose() << "\n\n";
+  std::cout << "终点正解位置 = " << arm::tcp(model, result.path.back().q).transpose() << "\n\n";
 
   sink.send(result.path, 0.02);
   if (arm::writeCsv(model, result.path, csv, 0.02))

@@ -1,22 +1,47 @@
-# car_ros_book
+# 移动机器人自主导航与视觉抓取
 
-麦克纳姆轮小车和五轴机械臂的学习项目。车端用 ROS 1 完成导航、相机定位和抓取，电脑端用 ROS 2 查看模型、验证轨迹。只想看逆运动学和下降路径时，可以直接运行 C++ 离线示例。
+麦克纳姆轮底盘搭载五轴机械臂，导航至指定工位后，用 RealSense D415 定位目标，再规划接近、下降、夹取和抬升动作。车端运行 ROS 1 Noetic，C++ 离线规划器和 ROS 2 Humble 模型用于复现运动学问题。
 
-## 在电脑上试一次抓取规划
+![由项目 URDF 和离线规划结果生成的机器人模型与五轴机械臂下降轨迹](docs/mobile-manipulator.png)
 
-需要 Make、支持 C++17 的 g++ 和 Eigen 3（Ubuntu 软件包 `libeigen3-dev`）。从仓库根目录执行以下命令，全程无需 ROS 或硬件。
+[任务状态机](arm_view_ws/src/book_arm_viewer/src/task_coordinator23.cpp) · [视觉定位](arm_view_ws/src/book_arm_viewer/src/color_target_node.cpp) · [MoveIt 抓取](arm_view_ws/src/book_arm_viewer/src/visual_pick_node.cpp) · [离线逆解](practice_arm/include/kinematics.hpp) · [底盘驱动与固件](base_link_diagnostics/README.md)
+
+## 从导航到抓取
+
+### 到站后，如何判断可以伸臂？
+
+[导航节点](arm_view_ws/src/book_arm_viewer/launch/book_navigation.launch)使用 AMCL 定位、move_base 下发速度，局部规划支持 TEB 和 DWA。导航返回成功后，[任务协调器](arm_view_ws/src/book_arm_viewer/src/task_coordinator23.cpp)先要求[速度门控节点](arm_view_ws/src/book_arm_viewer/src/base_velocity_gate23.cpp)持续输出零速，再检查里程计。按[当前配置](arm_view_ws/src/book_arm_viewer/config/task23.yaml)，线速度不超过 0.02 m/s、角速度不超过 0.04 rad/s，且反馈连续满足条件 1 秒，机械臂才转入观察姿态。
+
+### 如何避免使用过时或抖动的目标？
+
+[目标检测](arm_view_ws/src/book_arm_viewer/src/color_target_detection.hpp)用 HSV 分割红色区域，检查局部深度覆盖率及内点比例。视觉节点将目标转换到 `base_link`，在至少 8 帧、跨度至少 0.4 秒的窗口内，要求每个坐标轴上的变化范围不超过 8 mm。任务协调器只接收进入观察阶段后采集的新目标。超时后，底盘可按相对到站朝向的 ±15°、±30° 依次转向搜索。
+
+### 抓取计划在什么情况下会失效？
+
+MoveIt 规划接近段。下降段以上一个关节解为初值，逐点检查关节限位、场景碰撞和相邻关节变化，再将下降路径反向用于抬升。执行前再次检查目标位置、起始关节角和计划有效期。若条件已变，节点拒绝执行。任务状态 `DONE_COMMANDS` 表示指令序列结束，物体是否已夹持仍需单独确认。
+
+## 无硬件复现
+
+在 Ubuntu 22.04 安装 `g++`、`make` 和 `libeigen3-dev` 后，从仓库根目录执行以下命令。
 
 ```bash
-cd practice_arm
-make
-./arm_plan --target 0.40 0.00 0.05
+make -C practice_arm check
+make -C practice_arm run
 ```
 
-目标点以米为单位，位于 `base_link` 坐标系。这个示例会打印 21 个轨迹点，将结果保存到 `out/trajectory.csv`。更多参数和轨迹可视化见 [离线规划器说明](practice_arm/README.md)。
+[回归测试](practice_arm/tests/check_planner.cpp)直接将每个关节解代回正运动学模型，再与期望直线比较。以下结果来自 GCC 11.4 下的离线计算，仅反映模型内的数值误差。实车定位精度还受标定、传动间隙和深度噪声影响。
 
-## 在 ROS 2 Humble 中查看轨迹
+| 测试输入 | 观测结果 |
+| --- | --- |
+| 目标 (0.40, 0, 0.05) m，从上方 60 mm 开始，每步 3 mm | 生成 21 个点，最大位置残差约 0.035 mm，相邻点最大单关节变化 0.0212 rad |
+| 目标 (0.46, 0, 0.058) m | 抓取点逆解未收敛，返回搜索中的最小残差约 24.65 mm |
+| 将相邻关节变化上限收紧到 0.001 rad | 拒绝该段轨迹，避免继续下发不连续的关节指令 |
 
-需要 ROS 2 Humble、colcon、Eigen 3、RViz2 和 robot_state_publisher。在新终端中从仓库根目录执行以下命令，最后一步需要图形桌面。
+[离线规划器](practice_arm/README.md)会输出可视化所需的 CSV。另可用 [STM32 主机测试](base_link_diagnostics/ps2_hold_20261221/check_firmware.py)模拟串口断流、控制任务停滞及手柄输入异常。
+
+## ROS 2 轨迹回放
+
+在配有 ROS 2 Humble、colcon、Eigen 3、robot_state_publisher 和 RViz2 的电脑上，从仓库根目录运行。
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -26,26 +51,12 @@ source install/setup.bash
 ros2 launch arm_planner plan_demo.launch.py
 ```
 
-两个工作区各有一个 `icsrobot_description` 包，分别使用 catkin 和 ament。请在各自的工作区编译，避免从仓库根目录同时扫描两个版本。
+[规划节点](sim_ws/src/arm_planner/src/planner_node.cpp)订阅 `/target_point`，发布 `/joint_states` 和 `/target_marker`。可用 `direct_demo.launch.py` 对比关节空间插值与笛卡尔直线下降的差异。
 
-## 从哪里读代码
+## 车端集成
 
-| 关注点 | 入口 |
-| --- | --- |
-| 机械臂正逆解与下降路径 | [运动学](practice_arm/include/kinematics.hpp)、[规划器](practice_arm/include/planner.hpp) |
-| ROS 2 模型和演示 | [模型包](sim_ws/src/icsrobot_description)、[规划节点](sim_ws/src/arm_planner/src/planner_node.cpp) |
-| ROS 1 导航及到站抓取 | [整车启动文件](arm_view_ws/src/book_arm_viewer/launch/bringup_all.launch)、[任务协调节点](arm_view_ws/src/book_arm_viewer/src/task_coordinator23.cpp)、[任务参数](arm_view_ws/src/book_arm_viewer/config/task23.yaml) |
-| D415 视觉与手眼标定 | [标定程序](arm_view_ws/src/book_arm_viewer/src/book_handeye_calibrator.cpp)、[可打印的 ArUco 标记](marker_print/aruco_id7_40mm_A4.pdf)、[视觉抓取](arm_view_ws/src/book_arm_viewer/src/visual_pick_node.cpp) |
-| 底盘串口和停车逻辑 | [Ubuntu 驱动与测试](base_link_diagnostics/ubuntu_guard_20261220)、[STM32 工程与主机测试](base_link_diagnostics/ps2_hold_20261221) |
-| 技术笔记与练习 | [整车课程](文档整车)、[C++ 练习](study/README.md)、[里程计数据练习](study/nav_lab/README.md) |
+- [整车启动配置](arm_view_ws/src/book_arm_viewer/launch/bringup_all.launch)依赖 Noetic、MoveIt、OpenCV 4、RealSense 与厂商底盘及雷达驱动。车端 ARM64 在 `arm_view_ws` 内使用 catkin 构建，ROS 2 工作区单独构建。
+- [环境模板](scripts/book_robot_env.bash.example)列出车端工作区依赖。按部署路径配置根目录的 `book_robot_env.bash`，另行准备地图，核对串口、站点和[手眼标定](arm_view_ws/src/book_arm_viewer/src/book_handeye_calibrator.cpp)参数。
+- **实车启动脚本会初始化机械臂，自动定位节点也可能驱动底盘旋转。** 离线验证只需运行上述测试和回放命令。
 
-## ROS 1 车端环境
-
-**实车脚本会调用机械臂初始化服务，可能引起运动。** 在电脑上验证算法请使用前两个示例。车端的 [start_task.sh](scripts/start_task.sh) 会调用 [start_all.sh](scripts/start_all.sh)，即使未自动开始任务，初始化仍会执行。
-
-- 车端以 ROS 1 Noetic 和 ARM64 为目标。[构建配置](arm_view_ws/src/book_arm_viewer/CMakeLists.txt) 指向 ARM64 的 OpenCV 4 目录。依赖包括 MoveIt、串口库、导航栈、TEB、底盘与雷达驱动、RealSense 驱动。厂商工作区需单独准备。
-- 脚本默认在 `/home/firefly/car_ros_book` 下运行。参考 [车端环境文件](navigation_reading/support/book_robot_env.bash) 核对工作区路径，在车端仓库根目录准备本机的 `book_robot_env.bash`。在已加载依赖的 Noetic 环境下进入 `arm_view_ws`，用 `catkin_make` 构建。
-- 现场地图和照片保留在本机。部署时通过 `map_file` 指定地图 YAML 并检查配套图像路径。请针对对应设备核对串口、站点、机械臂关节和相机外参。部分诊断脚本引用原车的局域网地址和 SSH 密钥路径，仓库不包含私钥。
-- 在电脑上运行 `python3 -B base_link_diagnostics/ps2_hold_20261221/check_firmware.py` 可进行固件主机模拟测试，需要 GCC。测试结果仅覆盖模拟输入。车端备份、旧版固件和台架原始日志保留在本机。
-
-模型、固件库和示例代码保留各自的来源与许可声明。对外分享前请先核对第三方材料的使用范围，并检查设备配置和技术笔记中的本地信息。
+机器人模型、厂商接口和 STM32 工程内的第三方库沿用各自的来源及许可声明。

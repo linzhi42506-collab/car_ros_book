@@ -3,7 +3,7 @@
 <package format="3">
   <name>arm_planner</name>
   <version>0.1.0</version>
-  <description>自写的 5 轴臂规划器：目标点 -> IK -> 笛卡尔下降 -> 发布关节角</description>
+  <description>Five-axis arm kinematics, Cartesian descent planning and joint trajectory visualization.</description>
   <maintainer email="robo@example.com">robo</maintainer>
   <license>BSD</license>
 

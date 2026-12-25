@@ -41,13 +41,16 @@ logs/
 *.bin
 *.axf
 /practice_arm/arm_plan
-/practice_arm/learn/test_core
-/practice_arm/learn/test_failure
+/practice_arm/learn/
+/practice_arm/py/
+/practice_arm/docs_*.dot
+/practice_arm/docs_*.png
 /practice_arm/out/*
 !/practice_arm/out/.gitkeep
-/study/bin/
-/study/nav_lab/feedback
-/study/progress.md
+/study/
+/sim_ws/src/arm_planner/include/learn_core.hpp
+/sim_ws/src/arm_planner/launch/learn_demo.launch.py
+/sim_ws/src/arm_planner/src/learn_node.cpp
 
 # 备份、历史副本、机器本地配置及现场数据
 backups/
@@ -57,9 +60,11 @@ maps/
 /robot_code_*/
 /vendor_import/
 /lesson*_reference/
-/navigation_reading/*
-!/navigation_reading/support/
-!/navigation_reading/sync_from_robot.py
+/navigation_reading/
+/backup_robot_snapshot.py
+/Armctr.msg
+/learm_serial.cpp
+/listen_arm_move_node.cpp
 /book_robot_env.bash
 /arm_view_ws/src/CMakeLists.txt
 /arm_view_ws/src/book_arm_viewer/previous_python_config/
@@ -68,24 +73,30 @@ maps/
 *.yaml.samples.yml
 /arm_view_ws/src/book_arm_viewer/rviz/moveit17.rviz*.rviz
 
-# 只保留可打印的标记、编号技术笔记和排查手册
+# 标定标记与本地笔记
 /marker_print/*
 !/marker_print/aruco_id*.png
 !/marker_print/aruco_id*.pdf
-/文档整车/*
-!/文档整车/[0-3][0-9]_*.md
-!/文档整车/底盘运动异常排查手册_*.md
-!/文档整车/重新标定与启用_*.md
+/文档整车/
+/导航/
 /*.doc
 /*.docx
 /manual_v14.txt
 
-# 底盘保留最新固件、驱动和台架工具，排除历史固件、原始记录和二进制
+# 保留固件、串口驱动和可重现的测试，本机 SSH、部署及台架记录不提交
 /base_link_diagnostics/evidence/
 /base_link_diagnostics/merged_db2_20261220/
 /base_link_diagnostics/ps2_fix_20261220/
-/base_link_diagnostics/isolated_stop_20261220/*
-!/base_link_diagnostics/isolated_stop_20261220/bench.py
+/base_link_diagnostics/isolated_stop_20261220/
+/base_link_diagnostics/ps2_hold_20261221/board_status.py
+/base_link_diagnostics/ps2_hold_20261221/README.md
+/base_link_diagnostics/ubuntu_guard_20261220/*.md
+/base_link_diagnostics/ubuntu_guard_20261220/*_bench.py
+/base_link_diagnostics/ubuntu_guard_20261220/ground_trial.py
+/base_link_diagnostics/ubuntu_guard_20261220/install_guard.py
+/base_link_diagnostics/ubuntu_guard_20261220/VERIFIED_SOURCE
+/base_link_diagnostics/ubuntu_guard_20261220/sandbox/
+/base_link_diagnostics/current_run.txt
 /base_link_diagnostics/ubuntu_guard_20261220/original/
 /base_link_diagnostics/ubuntu_guard_20261220/verification/
 /base_link_diagnostics/ubuntu_guard_20261220/*_logs/

@@ -2,7 +2,7 @@
 <package format="2">
   <name>book_arm_viewer</name>
   <version>0.1.0</version>
-  <description>Model-only lesson: joint sliders, robot transforms and RViz.</description>
+  <description>Mobile manipulation with ROS navigation, RGB-D target detection, MoveIt and a serial arm bridge.</description>
   <maintainer email="robo@example.com">robo</maintainer>
   <license>BSD</license>
   <buildtool_depend>catkin</buildtool_depend>

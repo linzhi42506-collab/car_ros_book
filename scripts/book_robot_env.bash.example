@@ -1,4 +1,4 @@
-# Run on the robot, in every terminal for arm/vision/navigation lessons.
+# ROS 1 environment for the onboard computer. Check workspace paths before sourcing.
 source /opt/ros/noetic/setup.bash
 source /home/firefly/fyrobot_ws/devel/setup.bash
 source /home/firefly/realsense_ws/devel/setup.bash
@@ -8,5 +8,5 @@ export CMAKE_PREFIX_PATH=/home/firefly/car_ros_book/arm_view_ws/devel:/home/fire
 export LD_LIBRARY_PATH=/home/firefly/car_ros_book/arm_view_ws/devel/lib:/home/firefly/realsense_ws/devel/lib:/home/firefly/fyrobot_ws/devel/lib:${LD_LIBRARY_PATH}
 unset ROS_HOSTNAME
 export ROS_IP=127.0.0.1
-# One master for the complete robot. Preserve the existing live lesson master (11311).
+# All onboard nodes use the same ROS master.
 export ROS_MASTER_URI=http://127.0.0.1:11311

@@ -3,7 +3,7 @@
 <package format="3">
   <name>icsrobot_description</name>
   <version>0.1.0</version>
-  <description>ICS robot description for ROS2 simulation practice (converted from ROS1).</description>
+  <description>ICS mobile manipulator model for ROS 2 and RViz2, adapted from the ROS 1 description.</description>
   <maintainer email="robo@example.com">robo</maintainer>
   <license>BSD</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

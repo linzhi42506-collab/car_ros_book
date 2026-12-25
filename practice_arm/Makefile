@@ -13,7 +13,14 @@ run: $(BIN)
 demo: $(BIN)
 	./$(BIN) --demo 300
 
-clean:
-	rm -f $(BIN) out/*.csv out/*.gif
+check: out/check_planner
+	./out/check_planner
 
-.PHONY: all run demo clean
+out/check_planner: tests/check_planner.cpp $(wildcard include/*.hpp)
+	mkdir -p out
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+clean:
+	rm -f $(BIN) out/check_planner out/*.csv out/*.gif
+
+.PHONY: all run demo check clean
